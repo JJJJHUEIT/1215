@@ -1,0 +1,101 @@
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+canvas {
+  display: block;
+}
+
+/* 舞台背景（不修改 sketch.js）
+   原理：在畫布上方加入左右窗簾與前景地板遮罩，中央保留透明區域
+   這樣可以營造舞台框景，而不需變動現有的 p5 程式碼 */
+body {
+  position: relative;
+  min-height: 100vh;
+  background-color: #1a0a0a; /* 深色背景作為舞台後台 */
+  overflow: hidden;
+}
+
+canvas {
+  position: relative;
+  z-index: 1; /* 確保畫布在舞台裝飾下方或中央位置 */
+}
+
+/* 確保 HTML 輸入欄位顯示於畫布之上，且可以接受點擊與輸入 */
+input, textarea {
+  position: absolute;
+  z-index: 10;
+}
+
+/* 美化對話輸入欄位 */
+input[type="text"], input[type="search"], textarea {
+  background: rgba(255,255,255,0.95);
+  border: 2px solid rgba(0,0,0,0.12);
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #222;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  outline: none;
+}
+
+input[type="text"]:focus, textarea:focus {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(0,0,0,0.35);
+  border-color: rgba(80,40,10,0.6);
+}
+
+/* 對話輸入專用樣式 */
+.dialog-input {
+  width: 220px;
+  height: 28px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(245,240,235,0.98));
+  border: 1px solid rgba(80,40,10,0.12);
+  box-shadow: 0 8px 22px rgba(10,10,10,0.25);
+  padding: 6px 10px;
+  font-size: 14px;
+  color: #222;
+}
+
+/* 小螢幕微調 */
+@media (max-width: 480px) {
+  .dialog-input { width: 160px; }
+}
+
+/* 窗簾與舞台光暈（半透明，中央保留透明讓角色可見） */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 28%, rgba(255,240,200,0.35) 0%, rgba(255,240,200,0.08) 18%, rgba(0,0,0,0) 30%),
+    linear-gradient(90deg, rgba(80,0,20,0.98) 0% 12%, rgba(0,0,0,0) 24% 76%, rgba(80,0,20,0.98) 88% 100%);
+  mix-blend-mode: multiply;
+}
+
+/* 前景舞台地板（左右邊緣有窗簾效果，中央地板較亮） */
+body::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30vh;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.2) 20%, rgba(60,30,10,0.95) 45%);
+  box-shadow: inset 0 8px 40px rgba(0,0,0,0.7);
+  transform: perspective(800px) rotateX(6deg);
+  transform-origin: top center;
+}
+
+/* 可選：針對小螢幕作微調 */
+@media (max-width: 600px) {
+  body::after { height: 36vh; }
+  body::before { background-size: cover; }
+}
